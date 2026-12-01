@@ -155,11 +155,22 @@ via `workflow_dispatch`. It needs neither Docker nor a running Home Assistant:
 4. `pip install` exactly that version
 5. compare endpoints, model fields and integration call sites against `contract/`
 
-If anything moved — including a version bump with no other change — it opens an
-issue titled `upstream contract changed: HA <version>` containing the failures,
-the notes, a collapsed list of every client call the stub does not serve, and
-the four commands that fix it. It never opens a second issue for the same HA
-version. A separate issue (`upstream contract check failed`) is filed if the
+If something the stub depends on changed, it opens an issue titled
+`upstream contract changed: HA <version>`. That means one of:
+
+- a served endpoint is gone from the client
+- a served model lost a field, or a field changed required↔optional
+- the integration starts calling an endpoint the stub does not serve
+- `aiohasupervisor` moves major or minor — the client is the contract, and that
+  is a real boundary (0.8 → 0.11), unlike HA's version number
+
+The issue carries the failures, the notes, a collapsed list of every client call
+the stub does not serve, and the four commands that fix it. It never opens a
+second issue for the same HA version.
+
+Everything else goes to the run summary and stays there: HA version bumps, new
+endpoints and models, optional fields added. Visible on every run, not turned
+into a task. A separate issue (`upstream contract check failed`) is filed if the
 check itself cannot run, so a broken workflow never looks like a healthy one.
 
 Enabling it requires the workflow to be committed and pushed to the default

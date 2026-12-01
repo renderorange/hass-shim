@@ -117,6 +117,52 @@ def core_commit(core: Path) -> str:
     return result.stdout.strip() or "unknown"
 
 
+def _major_minor(version: str | None) -> tuple[int, int] | None:
+    """First two components, or None if the string is not a version."""
+    if not version:
+        return None
+    parts = version.split(".")
+    if len(parts) < 2:
+        return None
+    try:
+        return int(parts[0]), int(parts[1])
+    except ValueError:
+        return None
+
+
+def evaluate(
+    baseline: dict[str, Any],
+    live: dict[str, Any],
+    routes: set[str],
+    label: str = "",
+) -> tuple[list[str], list[str]]:
+    """Decide what counts as breakage.
+
+    The client version is the contract; HA's version is a label on top of it, so
+    an HA bump alone is a note. An `aiohasupervisor` major/minor move is a real
+    boundary and is promoted to a problem, replacing its own note so the report
+    says it once.
+    """
+    problems, notes = contract.diff_snapshots(baseline, live, label, routes)
+
+    before = _major_minor(baseline.get("aiohasupervisor"))
+    after = _major_minor(live.get("aiohasupervisor"))
+    if before is not None and after is not None and before != after:
+        problems.append(
+            f"aiohasupervisor {baseline.get('aiohasupervisor')} -> "
+            f"{live.get('aiohasupervisor')} crosses a "
+            f"{before[0]}.{before[1]} boundary; re-record the baseline"
+        )
+        notes = [note for note in notes if not note.startswith("aiohasupervisor ")]
+
+    return problems, notes
+
+
+def exit_code(problems: list[str]) -> int:
+    """Non-zero only for breakage. Notes and version drift never fail the run."""
+    return 1 if problems else 0
+
+
 def unserved_calls(live: dict[str, Any], routes: set[str]) -> list[str]:
     return [
         f"`{key}()` -> `{endpoint}`"
@@ -148,8 +194,8 @@ def render(
         lines += [f"- {problem}" for problem in problems]
     elif moved:
         lines.append(
-            "- No breaking change to what the stub serves, but the version "
-            "moved; re-verify against a live HA."
+            "- No action required. The version moved, but nothing the stub "
+            "serves changed."
         )
     else:
         lines.append("- Nothing changed since the recorded baseline.")
@@ -237,9 +283,7 @@ def main() -> None:
         return
 
     baseline = json.loads(baseline_path.read_text())
-    problems, notes = contract.diff_snapshots(
-        baseline, live, baseline_path.name, routes
-    )
+    problems, notes = evaluate(baseline, live, routes, baseline_path.name)
     moved = (
         baseline.get("homeassistant") != live["homeassistant"]
         or baseline.get("aiohasupervisor") != live["aiohasupervisor"]
@@ -248,7 +292,7 @@ def main() -> None:
     report = render(
         live, problems, notes, baseline_path.name, core_commit(core), routes, moved
     )
-    drifted = bool(problems or moved)
+    drifted = bool(problems)
     if args.report:
         Path(args.report).write_text(report)
         print(f"report written to {args.report}")
@@ -258,7 +302,7 @@ def main() -> None:
         print(
             f"no changes: HA {live['homeassistant']} / "
             f"aiohasupervisor {live['aiohasupervisor']} "
-            f"matches contract/{baseline_path.name}"
+            f"matches {baseline_path.name}"
         )
 
     if args.write:
@@ -267,7 +311,7 @@ def main() -> None:
         target.write_text(json.dumps(live, indent=2, sort_keys=True) + "\n")
         print(f"recorded {target}")
 
-    sys.exit(1 if (problems or moved) else 0)
+    sys.exit(exit_code(problems))
 
 
 if __name__ == "__main__":
