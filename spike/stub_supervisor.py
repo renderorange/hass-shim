@@ -264,6 +264,14 @@ TEXT_ROUTES: dict[str, Callable[[], str]] = {
             "[shim] this text is what HA registers as its log reader",
         ]
     ),
+    # 0.11.0 moved the log reader behind a streaming helper that addresses
+    # `core/logs` (with ?latest=true) instead of the literal `core/logs/latest`.
+    "/core/logs": lambda: "\n".join(
+        [
+            "[shim] hass-shim is answering the streaming /core/logs endpoint",
+            "[shim] one line is enough; the client reads until the stream ends",
+        ]
+    ),
 }
 
 
