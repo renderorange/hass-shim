@@ -52,6 +52,13 @@ jobs:
           python3 tools/upstream.py --core-dir "$RUNNER_TEMP/core" \
             --report "$RUNNER_TEMP/report.md"
 
+      - name: Publish the report to the run summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/report.md" ]; then
+            cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Open an issue if the contract moved
         if: steps.compare.outcome == 'failure'
         env:
