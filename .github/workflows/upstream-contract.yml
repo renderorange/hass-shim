@@ -1,0 +1,99 @@
+name: upstream contract
+
+# Reads home-assistant/core and the aiohasupervisor version it pins, without a
+# running Home Assistant. When the contract moves, files an issue describing
+# exactly what the stub has to change.
+
+on:
+  schedule:
+    # Daily. Upstream does not move fast; this is early warning, not monitoring.
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-contract
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        id: setup
+        with:
+          # aiohasupervisor 0.8.x requires >= 3.13.
+          python-version: "3.13"
+
+      - name: Read what core pins
+        id: pin
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/home-assistant/core "$RUNNER_TEMP/core"
+          git -C "$RUNNER_TEMP/core" sparse-checkout set --no-cone \
+            /homeassistant/components/hassio/ /homeassistant/const.py
+          echo "version=$(python3 tools/upstream.py \
+            --core-dir "$RUNNER_TEMP/core" --print-version)" >> "$GITHUB_OUTPUT"
+          echo "client=$(python3 tools/upstream.py \
+            --core-dir "$RUNNER_TEMP/core" --print-pin)" >> "$GITHUB_OUTPUT"
+
+      - name: Install the pinned client
+        run: pip install "aiohasupervisor==${{ steps.pin.outputs.client }}"
+
+      - name: Compare against the recorded contract
+        id: compare
+        continue-on-error: true
+        run: |
+          python3 tools/upstream.py --core-dir "$RUNNER_TEMP/core" \
+            --report "$RUNNER_TEMP/report.md"
+
+      - name: Open an issue if the contract moved
+        if: steps.compare.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          title="upstream contract changed: HA ${{ steps.pin.outputs.version }}"
+          gh label list --search upstream-contract --json name \
+            --jq '.[].name' | grep -Fxq upstream-contract || \
+            gh label create upstream-contract --color "BFD4F2" \
+              --description "reported by the scheduled upstream contract check"
+          if gh issue list --state open --label upstream-contract \
+               --json title --jq '.[].title' | grep -Fxq "$title"; then
+            echo "already open: $title"
+            exit 0
+          fi
+          gh issue create --title "$title" --label upstream-contract \
+            --body-file "$RUNNER_TEMP/report.md"
+
+      - name: Open an issue if the check itself broke
+        if: failure() && steps.compare.outcome != 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          title="upstream contract check failed: HA ${{ steps.pin.outputs.version }}"
+          gh label list --search upstream-contract --json name \
+            --jq '.[].name' | grep -Fxq upstream-contract || \
+            gh label create upstream-contract --color "BFD4F2" \
+              --description "reported by the scheduled upstream contract check"
+          if gh issue list --state open --label upstream-contract \
+               --json title --jq '.[].title' | grep -Fxq "$title"; then
+            echo "already open: $title"
+            exit 0
+          fi
+          {
+            echo "The scheduled contract check could not run, so drift is unknown."
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "Most likely causes: a new aiohasupervisor pin needs a newer"
+            echo "Python on the runner, or the sparse checkout paths in core moved."
+          } > "$RUNNER_TEMP/broken.md"
+          gh issue create --title "$title" --label upstream-contract \
+            --body-file "$RUNNER_TEMP/broken.md"
