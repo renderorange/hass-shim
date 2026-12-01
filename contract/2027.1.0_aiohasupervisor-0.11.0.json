@@ -2,6 +2,7 @@
   "aiohasupervisor": "0.11.0",
   "calls": {
     "addons.addon_info": "addons/{addon}/info",
+    "addons.addon_logs": "addons/{addon}/logs",
     "addons.addon_stats": "addons/{addon}/stats",
     "addons.list": "addons",
     "addons.restart_addon": "addons/{addon}/restart",
@@ -22,6 +23,7 @@
     "discovery.get": "discovery/{uuid.hex}",
     "discovery.list": "discovery",
     "homeassistant.info": "core/info",
+    "homeassistant.logs": "core/logs",
     "homeassistant.restart": "core/restart",
     "homeassistant.set_options": "core/options",
     "homeassistant.stats": "core/stats",
@@ -49,6 +51,7 @@
     "store.reload": "store/reload",
     "store.update_addon": "store/addons/{addon}/update",
     "supervisor.info": "supervisor/info",
+    "supervisor.logs": "supervisor/logs",
     "supervisor.ping": "supervisor/ping",
     "supervisor.set_options": "supervisor/options",
     "supervisor.stats": "supervisor/stats",
@@ -801,6 +804,7 @@
   "endpoints": [
     "addons",
     "addons/{addon}/info",
+    "addons/{addon}/logs",
     "addons/{addon}/options",
     "addons/{addon}/options/config",
     "addons/{addon}/options/validate",
@@ -829,6 +833,7 @@
     "backups/{backup}/restore/partial",
     "core/check",
     "core/info",
+    "core/logs",
     "core/options",
     "core/rebuild",
     "core/restart",
@@ -900,6 +905,7 @@
     "store/repositories/{repository}",
     "store/repositories/{repository}/repair",
     "supervisor/info",
+    "supervisor/logs",
     "supervisor/options",
     "supervisor/ping",
     "supervisor/reload",
@@ -908,7 +914,8 @@
     "supervisor/stats",
     "supervisor/update",
     "time/info",
-    "time/options"
+    "time/options",
+    "{plugin}/logs"
   ],
   "homeassistant": "2027.1.0",
   "raw_calls": []

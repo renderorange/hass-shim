@@ -69,10 +69,19 @@ PROBE = r'''
 import ast, json, os, pathlib, re
 from importlib import metadata
 
-import aiohasupervisor
+try:
+    import aiohasupervisor
+    default_pkg = pathlib.Path(aiohasupervisor.__file__).parent
+except Exception:
+    default_pkg = None
 
-pkg = pathlib.Path(aiohasupervisor.__file__).parent
-call_re = re.compile(r'\.(?:get|post|put|delete|ws)\(\s*[fr]?["\']([^"\']+)["\']')
+# Tests point this at a synthetic tree so fixtures do not depend on the
+# installed package version.
+override = os.environ.get("HASS_SHIM_CLIENT_ROOT")
+pkg = pathlib.Path(override) if override else default_pkg
+if pkg is None:
+    raise SystemExit("aiohasupervisor is not installed and HASS_SHIM_CLIENT_ROOT is unset")
+
 path_ok = re.compile(r'^[a-z0-9/{}._-]+$')
 
 AREAS = [
@@ -81,12 +90,6 @@ AREAS = [
     "time",
 ]
 VERBS = {"get", "post", "put", "delete", "ws"}
-
-endpoints = set()
-for source in sorted(pkg.glob("*.py")):
-    for match in call_re.finditer(source.read_text(errors="ignore")):
-        if path_ok.match(match.group(1)):
-            endpoints.add(match.group(1))
 
 
 def uri_of(call):
@@ -106,6 +109,38 @@ def uri_of(call):
     return None
 
 
+def target_uri(call):
+    """The endpoint a call addresses, directly or via a shared helper.
+
+    `self._client.get("core/info")` is the direct form. The other form passes
+    the path as an argument to a private helper that does the streaming:
+
+        self._logs("core/logs", ...)
+
+    Both must be seen, or an endpoint that moved behind a helper disappears from
+    the contract without any diff to notice it.
+    """
+    if not isinstance(call.func, ast.Attribute):
+        return None
+    uri = uri_of(call)
+    if uri is None:
+        return None
+    if call.func.attr in VERBS:
+        return uri
+    if call.func.attr.startswith("_") and "/" in uri:
+        return uri
+    return None
+
+
+endpoints = set()
+for source in sorted(pkg.glob("*.py")):
+    for node in ast.walk(ast.parse(source.read_text(errors="ignore"))):
+        if isinstance(node, ast.Call):
+            found = target_uri(node)
+            if found and path_ok.match(found):
+                endpoints.add(found)
+
+
 # client method -> endpoint, so call sites in the integration can be resolved.
 methods = {}
 for area in AREAS:
@@ -119,12 +154,8 @@ for area in AREAS:
             if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             for node in ast.walk(fn):
-                if (
-                    isinstance(node, ast.Call)
-                    and isinstance(node.func, ast.Attribute)
-                    and node.func.attr in VERBS
-                ):
-                    found = uri_of(node)
+                if isinstance(node, ast.Call):
+                    found = target_uri(node)
                     if found:
                         methods[area + "." + fn.name] = found
                         break
