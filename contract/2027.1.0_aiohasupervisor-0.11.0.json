@@ -1,0 +1,915 @@
+{
+  "aiohasupervisor": "0.11.0",
+  "calls": {
+    "addons.addon_info": "addons/{addon}/info",
+    "addons.addon_stats": "addons/{addon}/stats",
+    "addons.list": "addons",
+    "addons.restart_addon": "addons/{addon}/restart",
+    "addons.set_addon_options": "addons/{addon}/options",
+    "addons.start_addon": "addons/{addon}/start",
+    "addons.stop_addon": "addons/{addon}/stop",
+    "addons.uninstall_addon": "addons/{addon}/uninstall",
+    "addons.write_addon_stdin": "addons/{addon}/stdin",
+    "backups.backup_info": "backups/{backup}/info",
+    "backups.download_backup": "backups/{backup}/download",
+    "backups.full_backup": "backups/new/full",
+    "backups.full_restore": "backups/{backup}/restore/full",
+    "backups.list": "backups",
+    "backups.partial_backup": "backups/new/partial",
+    "backups.partial_restore": "backups/{backup}/restore/partial",
+    "backups.remove_backup": "backups/{backup}",
+    "backups.upload_backup": "backups/new/upload",
+    "discovery.get": "discovery/{uuid.hex}",
+    "discovery.list": "discovery",
+    "homeassistant.info": "core/info",
+    "homeassistant.restart": "core/restart",
+    "homeassistant.set_options": "core/options",
+    "homeassistant.stats": "core/stats",
+    "homeassistant.stop": "core/stop",
+    "homeassistant.update": "core/update",
+    "host.info": "host/info",
+    "ingress.create_session": "ingress/session",
+    "ingress.panels": "ingress/panels",
+    "ingress.validate_session": "ingress/validate_session",
+    "jobs.get_job": "jobs/{job.hex}",
+    "jobs.info": "jobs/info",
+    "mounts.info": "mounts",
+    "mounts.reload_mount": "mounts/{name}/reload",
+    "network.info": "network/info",
+    "os.info": "os/info",
+    "os.update": "os/update",
+    "resolution.apply_suggestion": "resolution/suggestion/{suggestion.hex}",
+    "resolution.info": "resolution/info",
+    "resolution.suggestions_for_issue": "resolution/issue/{issue.hex}/suggestions",
+    "store.addon_availability": "store/addons/{addon}/availability",
+    "store.addon_changelog": "store/addons/{addon}/changelog",
+    "store.addon_info": "store/addons/{addon}",
+    "store.info": "store",
+    "store.install_addon": "store/addons/{addon}/install",
+    "store.reload": "store/reload",
+    "store.update_addon": "store/addons/{addon}/update",
+    "supervisor.info": "supervisor/info",
+    "supervisor.ping": "supervisor/ping",
+    "supervisor.set_options": "supervisor/options",
+    "supervisor.stats": "supervisor/stats",
+    "supervisor.update": "supervisor/update"
+  },
+  "classes": {
+    "AccessPoint": {
+      "frequency": "required",
+      "mac": "required",
+      "mode": "required",
+      "signal": "required",
+      "ssid": "required"
+    },
+    "AccessPointList": {
+      "accesspoints": "required"
+    },
+    "AddonInfoBaseFields": {
+      "advanced": "required",
+      "available": "required",
+      "build": "required",
+      "description": "required",
+      "homeassistant": "required",
+      "icon": "required",
+      "logo": "required",
+      "name": "required",
+      "repository": "required",
+      "slug": "required",
+      "stage": "required",
+      "update_available": "required",
+      "url": "required",
+      "version": "required",
+      "version_latest": "required"
+    },
+    "AddonInfoStoreBaseFields": {
+      "arch": "required",
+      "documentation": "required"
+    },
+    "AddonInfoStoreExtFields": {
+      "apparmor": "required",
+      "auth_api": "required",
+      "docker_api": "required",
+      "full_access": "required",
+      "homeassistant_api": "required",
+      "host_network": "required",
+      "host_pid": "required",
+      "ingress": "required",
+      "long_description": "required",
+      "rating": "required",
+      "signed": "required",
+      "supervisor_api": "optional",
+      "supervisor_role": "optional"
+    },
+    "AddonInfoStoreExtInstalledBaseFields": {
+      "detached": "required"
+    },
+    "AddonsConfigValidate": {
+      "message": "required",
+      "pwned": "required",
+      "valid": "required"
+    },
+    "AddonsList": {
+      "addons": "required"
+    },
+    "AddonsOptions": {
+      "audio_input": "optional",
+      "audio_output": "optional",
+      "auto_update": "optional",
+      "boot": "optional",
+      "config": "optional",
+      "ingress_panel": "optional",
+      "network": "optional",
+      "watchdog": "optional"
+    },
+    "AddonsRebuild": {
+      "force": "optional"
+    },
+    "AddonsSecurityOptions": {
+      "protected": "optional"
+    },
+    "AddonsUninstall": {
+      "remove_config": "optional"
+    },
+    "AvailableUpdate": {
+      "icon": "optional",
+      "name": "optional",
+      "panel_path": "required",
+      "update_type": "required",
+      "version_latest": "required"
+    },
+    "AvailableUpdates": {
+      "available_updates": "required"
+    },
+    "Backup": {
+      "content": "required"
+    },
+    "BackupAddon": {
+      "name": "required",
+      "size": "required",
+      "slug": "required",
+      "version": "required"
+    },
+    "BackupBaseFields": {
+      "compressed": "required",
+      "date": "required",
+      "location_attributes": "required",
+      "name": "required",
+      "slug": "required",
+      "type": "required"
+    },
+    "BackupComplete": {
+      "addons": "required",
+      "extra": "required",
+      "folders": "required",
+      "homeassistant": "required",
+      "homeassistant_exclude_database": "required",
+      "repositories": "required",
+      "supervisor_version": "required"
+    },
+    "BackupContent": {
+      "addons": "required",
+      "folders": "required",
+      "homeassistant": "required"
+    },
+    "BackupJob": {
+      "job_id": "required"
+    },
+    "BackupList": {
+      "backups": "required"
+    },
+    "BackupLocationAttributes": {
+      "protected": "required",
+      "size_bytes": "required"
+    },
+    "BackupsInfo": {
+      "days_until_stale": "required"
+    },
+    "BackupsOptions": {
+      "days_until_stale": "required"
+    },
+    "BootSlot": {
+      "state": "required",
+      "status": "required",
+      "version": "required"
+    },
+    "CIFSMount": {
+      "share": "required",
+      "version": "optional"
+    },
+    "CIFSMountRequest": {
+      "password": "optional",
+      "type": "optional",
+      "username": "optional"
+    },
+    "CIFSMountResponse": {
+      "type": "required"
+    },
+    "Check": {
+      "enabled": "required",
+      "slug": "required"
+    },
+    "CheckOptions": {
+      "enabled": "optional"
+    },
+    "ContainerStats": {
+      "blk_read": "required",
+      "blk_write": "required",
+      "cpu_percent": "required",
+      "memory_limit": "required",
+      "memory_percent": "required",
+      "memory_usage": "required",
+      "network_rx": "required",
+      "network_tx": "required"
+    },
+    "CreateSessionOptions": {
+      "user_id": "required"
+    },
+    "DataDisk": {
+      "dev_path": "required",
+      "id": "required",
+      "model": "required",
+      "name": "required",
+      "serial": "required",
+      "size": "required",
+      "vendor": "required"
+    },
+    "DataDiskList": {
+      "disks": "required"
+    },
+    "Discovery": {
+      "addon": "required",
+      "config": "required",
+      "service": "required",
+      "uuid": "required"
+    },
+    "DiscoveryConfig": {
+      "config": "required",
+      "service": "required"
+    },
+    "DiscoveryList": {
+      "discovery": "required"
+    },
+    "DiskMount": {
+      "usage": "required"
+    },
+    "DiskMountRequest": {
+      "device": "optional",
+      "type": "optional",
+      "uuid": "optional"
+    },
+    "DiskMountResponse": {
+      "filesystem": "optional",
+      "type": "required",
+      "uuid": "required"
+    },
+    "DiskUsage": {
+      "children": "optional",
+      "id": "required",
+      "label": "optional",
+      "total_bytes": "optional",
+      "used_bytes": "required"
+    },
+    "DockerNetwork": {
+      "address": "required",
+      "dns": "required",
+      "gateway": "required",
+      "interface": "required"
+    },
+    "DownloadBackupOptions": {
+      "location": "optional"
+    },
+    "FreezeOptions": {
+      "timeout": "required"
+    },
+    "FullBackupOptions": {
+      "background": "optional",
+      "compressed": "optional",
+      "extra": "optional",
+      "filename": "optional",
+      "homeassistant_exclude_database": "optional",
+      "location": "optional",
+      "name": "optional",
+      "password": "optional"
+    },
+    "FullRestoreOptions": {
+      "background": "optional",
+      "location": "optional",
+      "password": "optional"
+    },
+    "GreenInfo": {
+      "activity_led": "required",
+      "power_led": "required",
+      "system_health_led": "required"
+    },
+    "GreenOptions": {
+      "activity_led": "optional",
+      "power_led": "optional",
+      "system_health_led": "optional"
+    },
+    "HomeAssistantInfo": {
+      "arch": "required",
+      "audio_input": "required",
+      "audio_output": "required",
+      "backups_exclude_database": "required",
+      "boot": "required",
+      "duplicate_log_file": "required",
+      "image": "required",
+      "ip_address": "required",
+      "machine": "required",
+      "port": "required",
+      "ssl": "required",
+      "update_available": "required",
+      "version": "required",
+      "version_latest": "required",
+      "watchdog": "required"
+    },
+    "HomeAssistantOptions": {
+      "audio_input": "optional",
+      "audio_output": "optional",
+      "backups_exclude_database": "optional",
+      "boot": "optional",
+      "duplicate_log_file": "optional",
+      "image": "optional",
+      "port": "optional",
+      "refresh_token": "optional",
+      "ssl": "optional",
+      "watchdog": "optional"
+    },
+    "HomeAssistantRebuildOptions": {
+      "force": "optional",
+      "safe_mode": "optional"
+    },
+    "HomeAssistantRestartOptions": {
+      "force": "optional",
+      "safe_mode": "optional"
+    },
+    "HomeAssistantStopOptions": {
+      "force": "required"
+    },
+    "HomeAssistantUpdateOptions": {
+      "backup": "optional",
+      "version": "optional"
+    },
+    "HostInfo": {
+      "agent_version": "required",
+      "apparmor_version": "required",
+      "boot_timestamp": "required",
+      "broadcast_llmnr": "required",
+      "broadcast_mdns": "required",
+      "chassis": "required",
+      "cpe": "required",
+      "deployment": "required",
+      "disk_free": "required",
+      "disk_life_time": "required",
+      "disk_total": "required",
+      "disk_used": "required",
+      "dt_synchronized": "required",
+      "dt_utc": "required",
+      "features": "required",
+      "hostname": "required",
+      "kernel": "required",
+      "llmnr_hostname": "required",
+      "operating_system": "required",
+      "startup_time": "required",
+      "timezone": "required",
+      "use_ntp": "required",
+      "virtualization": "required"
+    },
+    "HostOptions": {
+      "hostname": "required"
+    },
+    "IPv4": {
+      "address": "required",
+      "gateway": "required",
+      "nameservers": "required",
+      "route_metric": "required"
+    },
+    "IPv4Config": {
+      "address": "optional",
+      "gateway": "optional",
+      "method": "optional",
+      "nameservers": "optional",
+      "route_metric": "optional"
+    },
+    "IPv6": {
+      "addr_gen_mode": "required",
+      "address": "required",
+      "gateway": "required",
+      "ip6_privacy": "required",
+      "nameservers": "required",
+      "route_metric": "required"
+    },
+    "IPv6Config": {
+      "addr_gen_mode": "optional",
+      "address": "optional",
+      "gateway": "optional",
+      "ip6_privacy": "optional",
+      "method": "optional",
+      "nameservers": "optional",
+      "route_metric": "optional"
+    },
+    "IngressPanel": {
+      "admin": "required",
+      "enable": "required",
+      "icon": "required",
+      "title": "required"
+    },
+    "IngressPanels": {
+      "panels": "required"
+    },
+    "InstalledAddon": {
+      "state": "required"
+    },
+    "InstalledAddonComplete": {
+      "audio": "required",
+      "audio_input": "required",
+      "audio_output": "required",
+      "auto_update": "required",
+      "boot": "required",
+      "boot_config": "required",
+      "changelog": "required",
+      "devices": "required",
+      "devicetree": "required",
+      "discovery": "required",
+      "dns": "required",
+      "gpio": "required",
+      "host_dbus": "required",
+      "host_ipc": "required",
+      "host_uts": "required",
+      "hostname": "required",
+      "ingress_entry": "required",
+      "ingress_panel": "required",
+      "ingress_port": "required",
+      "ingress_url": "required",
+      "ip_address": "required",
+      "kernel_modules": "required",
+      "log_format": "required",
+      "machine": "required",
+      "network": "required",
+      "network_description": "required",
+      "options": "required",
+      "privileged": "required",
+      "protected": "required",
+      "schema": "required",
+      "services": "required",
+      "startup": "required",
+      "stdin": "required",
+      "system_managed": "required",
+      "system_managed_config_entry": "required",
+      "translations": "required",
+      "uart": "required",
+      "udev": "required",
+      "usb": "required",
+      "video": "required",
+      "watchdog": "required",
+      "webui": "required"
+    },
+    "IpBase": {
+      "method": "required",
+      "ready": "required"
+    },
+    "Issue": {
+      "context": "required",
+      "reference": "required",
+      "reference_extra": "required",
+      "type": "required",
+      "uuid": "required"
+    },
+    "Job": {
+      "child_jobs": "required",
+      "created": "required",
+      "done": "required",
+      "errors": "required",
+      "extra": "required",
+      "name": "required",
+      "progress": "required",
+      "reference": "required",
+      "stage": "required",
+      "uuid": "required"
+    },
+    "JobError": {
+      "message": "required",
+      "stage": "required",
+      "type": "required"
+    },
+    "JobsInfo": {
+      "ignore_conditions": "required",
+      "jobs": "required"
+    },
+    "JobsOptions": {
+      "ignore_conditions": "required"
+    },
+    "LogBoots": {
+      "boots": "required"
+    },
+    "LogIdentifiers": {
+      "identifiers": "required"
+    },
+    "LogsOptions": {
+      "format": "optional",
+      "lines": "optional",
+      "no_colors": "optional",
+      "range": "optional"
+    },
+    "MigrateDataOptions": {
+      "device": "required"
+    },
+    "Mount": {
+      "port": "optional",
+      "server": "required",
+      "usage": "required"
+    },
+    "MountRequest": {
+      "read_only": "optional"
+    },
+    "MountResponse": {
+      "name": "required",
+      "read_only": "required",
+      "state": "required",
+      "user_path": "required"
+    },
+    "MountsInfo": {
+      "default_backup_mount": "required",
+      "mounts": "required"
+    },
+    "MountsOptions": {
+      "default_backup_mount": "required"
+    },
+    "NFSMount": {
+      "path": "required"
+    },
+    "NFSMountRequest": {
+      "type": "optional"
+    },
+    "NFSMountResponse": {
+      "type": "required"
+    },
+    "NetworkInfo": {
+      "docker": "required",
+      "host_internet": "required",
+      "interfaces": "required",
+      "supervisor_internet": "required"
+    },
+    "NetworkInterface": {
+      "connected": "required",
+      "enabled": "required",
+      "interface": "required",
+      "ipv4": "required",
+      "ipv6": "required",
+      "llmnr": "required",
+      "mac": "required",
+      "mdns": "required",
+      "primary": "required",
+      "type": "required",
+      "vlan": "required",
+      "wifi": "required"
+    },
+    "NetworkInterfaceConfig": {
+      "enabled": "optional",
+      "ipv4": "optional",
+      "ipv6": "optional",
+      "llmnr": "optional",
+      "mdns": "optional",
+      "wifi": "optional"
+    },
+    "NewBackup": {
+      "slug": "optional"
+    },
+    "OSInfo": {
+      "board": "required",
+      "boot": "required",
+      "boot_slots": "required",
+      "data_disk": "required",
+      "update_available": "required",
+      "version": "required",
+      "version_latest": "required",
+      "version_pending": "required"
+    },
+    "OSUpdate": {
+      "version": "optional"
+    },
+    "PartialBackupOptions": {
+      "addons": "optional"
+    },
+    "PartialBackupRestoreOptions": {
+      "addons": "optional",
+      "folders": "optional",
+      "homeassistant": "optional"
+    },
+    "RaspberryPiFirmwareInfo": {
+      "blocked_reason": "required",
+      "current_version": "required",
+      "latest_version": "required",
+      "update_available": "required",
+      "update_blocked": "required",
+      "update_pending": "required"
+    },
+    "RebootOptions": {
+      "force": "required"
+    },
+    "RemoveBackupOptions": {
+      "location": "optional"
+    },
+    "Repository": {
+      "maintainer": "required",
+      "name": "required",
+      "slug": "required",
+      "source": "required",
+      "url": "required"
+    },
+    "ResolutionInfo": {
+      "checks": "required",
+      "issues": "required",
+      "unhealthy": "required",
+      "unsupported": "required"
+    },
+    "Response": {
+      "data": "optional",
+      "error_key": "optional",
+      "extra_fields": "optional",
+      "job_id": "optional",
+      "message": "optional",
+      "result": "required"
+    },
+    "RootInfo": {
+      "arch": "required",
+      "channel": "required",
+      "docker": "required",
+      "features": "required",
+      "hassos": "required",
+      "homeassistant": "required",
+      "hostname": "required",
+      "logging": "required",
+      "machine": "required",
+      "machine_id": "required",
+      "operating_system": "required",
+      "state": "required",
+      "supervisor": "required",
+      "supported": "required",
+      "supported_arch": "required",
+      "timezone": "required"
+    },
+    "Service": {
+      "description": "required",
+      "name": "required",
+      "state": "required"
+    },
+    "ServiceList": {
+      "services": "required"
+    },
+    "Session": {
+      "session": "required"
+    },
+    "SetBootSlotOptions": {
+      "boot_slot": "required"
+    },
+    "SetDiscovery": {
+      "uuid": "required"
+    },
+    "ShutdownOptions": {
+      "force": "required"
+    },
+    "StoreAddRepository": {
+      "repository": "required"
+    },
+    "StoreAddon": {
+      "installed": "required"
+    },
+    "StoreAddonComplete": {
+      "installed": "required"
+    },
+    "StoreAddonInstall": {
+      "background": "optional"
+    },
+    "StoreAddonUpdate": {
+      "background": "optional",
+      "backup": "optional"
+    },
+    "StoreAddonsList": {
+      "addons": "required"
+    },
+    "StoreInfo": {
+      "repositories": "required"
+    },
+    "Suggestion": {
+      "auto": "required",
+      "context": "required",
+      "reference": "required",
+      "reference_extra": "required",
+      "type": "required",
+      "uuid": "required"
+    },
+    "SuggestionsList": {
+      "suggestions": "required"
+    },
+    "SupervisorInfo": {
+      "arch": "required",
+      "auto_update": "required",
+      "channel": "required",
+      "country": "required",
+      "debug": "required",
+      "debug_block": "required",
+      "detect_blocking_io": "required",
+      "diagnostics": "required",
+      "feature_flags": "required",
+      "healthy": "required",
+      "ip_address": "required",
+      "logging": "required",
+      "supported": "required",
+      "timezone": "required",
+      "update_available": "required",
+      "version": "required",
+      "version_latest": "required"
+    },
+    "SupervisorOptions": {
+      "auto_update": "optional",
+      "channel": "optional",
+      "content_trust": "optional",
+      "country": "optional",
+      "debug": "optional",
+      "debug_block": "optional",
+      "detect_blocking_io": "optional",
+      "diagnostics": "optional",
+      "feature_flags": "optional",
+      "force_security": "optional",
+      "logging": "optional",
+      "timezone": "optional"
+    },
+    "SupervisorUpdateOptions": {
+      "version": "required"
+    },
+    "SwapInfo": {
+      "swap_size": "required",
+      "swappiness": "required"
+    },
+    "SwapOptions": {
+      "swap_size": "optional",
+      "swappiness": "optional"
+    },
+    "TimeConfig": {
+      "fallback_servers": "required",
+      "servers": "required"
+    },
+    "TimeInfo": {
+      "config": "required"
+    },
+    "TimeOptions": {
+      "fallback_servers": "optional",
+      "servers": "optional"
+    },
+    "UploadBackupOptions": {
+      "filename": "optional",
+      "location": "optional"
+    },
+    "UploadedBackup": {
+      "slug": "required"
+    },
+    "Vlan": {
+      "id": "required",
+      "parent": "required"
+    },
+    "VlanConfig": {
+      "ipv4": "optional",
+      "ipv6": "optional",
+      "llmnr": "optional",
+      "mdns": "optional"
+    },
+    "Wifi": {
+      "auth": "required",
+      "mode": "required",
+      "signal": "required",
+      "ssid": "required"
+    },
+    "WifiConfig": {
+      "method": "optional",
+      "mode": "optional",
+      "psk": "optional",
+      "ssid": "optional"
+    },
+    "YellowInfo": {
+      "disk_led": "required",
+      "heartbeat_led": "required",
+      "power_led": "required"
+    },
+    "YellowOptions": {
+      "disk_led": "optional",
+      "heartbeat_led": "optional",
+      "power_led": "optional"
+    }
+  },
+  "endpoints": [
+    "addons",
+    "addons/{addon}/info",
+    "addons/{addon}/options",
+    "addons/{addon}/options/config",
+    "addons/{addon}/options/validate",
+    "addons/{addon}/rebuild",
+    "addons/{addon}/restart",
+    "addons/{addon}/security",
+    "addons/{addon}/start",
+    "addons/{addon}/stats",
+    "addons/{addon}/stdin",
+    "addons/{addon}/stop",
+    "addons/{addon}/uninstall",
+    "available_updates",
+    "backups",
+    "backups/freeze",
+    "backups/info",
+    "backups/new/full",
+    "backups/new/partial",
+    "backups/new/upload",
+    "backups/options",
+    "backups/reload",
+    "backups/thaw",
+    "backups/{backup}",
+    "backups/{backup}/download",
+    "backups/{backup}/info",
+    "backups/{backup}/restore/full",
+    "backups/{backup}/restore/partial",
+    "core/check",
+    "core/info",
+    "core/options",
+    "core/rebuild",
+    "core/restart",
+    "core/start",
+    "core/stats",
+    "core/stop",
+    "core/update",
+    "discovery",
+    "discovery/{uuid.hex}",
+    "host/disks/default/usage",
+    "host/info",
+    "host/logs/boots",
+    "host/logs/identifiers",
+    "host/options",
+    "host/reboot",
+    "host/reload",
+    "host/services",
+    "host/shutdown",
+    "info",
+    "ingress/panels",
+    "ingress/session",
+    "ingress/validate_session",
+    "installed",
+    "jobs/info",
+    "jobs/options",
+    "jobs/reset",
+    "jobs/{job.hex}",
+    "mounts",
+    "mounts/options",
+    "mounts/{name}",
+    "mounts/{name}/reload",
+    "network/info",
+    "network/interface/{interface}/accesspoints",
+    "network/interface/{interface}/info",
+    "network/interface/{interface}/update",
+    "network/interface/{interface}/vlan/{vlan}",
+    "network/reload",
+    "os/boards/green",
+    "os/boards/raspberrypi/firmware",
+    "os/boards/raspberrypi/firmware/update",
+    "os/boards/yellow",
+    "os/boot-slot",
+    "os/config/swap",
+    "os/config/sync",
+    "os/datadisk/list",
+    "os/datadisk/move",
+    "os/datadisk/wipe",
+    "os/info",
+    "os/update",
+    "refresh_updates",
+    "reload_updates",
+    "resolution/check/{check}/options",
+    "resolution/check/{check}/run",
+    "resolution/healthcheck",
+    "resolution/info",
+    "resolution/issue/{issue.hex}",
+    "resolution/issue/{issue.hex}/suggestions",
+    "resolution/suggestion/{suggestion.hex}",
+    "store",
+    "store/addons",
+    "store/addons/{addon}",
+    "store/addons/{addon}/availability",
+    "store/addons/{addon}/changelog",
+    "store/addons/{addon}/documentation",
+    "store/addons/{addon}/install",
+    "store/addons/{addon}/update",
+    "store/reload",
+    "store/repositories",
+    "store/repositories/{repository}",
+    "store/repositories/{repository}/repair",
+    "supervisor/info",
+    "supervisor/options",
+    "supervisor/ping",
+    "supervisor/reload",
+    "supervisor/repair",
+    "supervisor/restart",
+    "supervisor/stats",
+    "supervisor/update",
+    "time/info",
+    "time/options"
+  ],
+  "homeassistant": "2027.1.0",
+  "raw_calls": []
+}
