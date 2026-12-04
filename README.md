@@ -203,6 +203,11 @@ integration removes it on the next start.
   `aiohasupervisor` 0.8.1. Re-derive it when either changes.
 - The stub validates its own payloads against `aiohasupervisor`'s models, which
   is why Python is used here despite the usual preference for perl/bash/js.
+- The stub reads the whole request body on every method, including GETs. HA's
+  websocket bridge sends `json={}` even for a GET, and the Supervisor client
+  forwards it, so an unread body would sit in the keep-alive stream and turn the
+  next request into `Unsupported method ('{}GET')`. Keeping the connection alive
+  therefore means draining, not closing it. See issue #12.
 - Not affiliated with or endorsed by Home Assistant, Nabu Casa, or the
   `home-assistant` GitHub organisation. "Hass" is an abbreviation; the name is
   not a claim on their branding.

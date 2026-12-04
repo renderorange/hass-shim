@@ -321,6 +321,9 @@ class StubHandler(BaseHTTPRequestHandler):
             )
             return
 
+        # Drain the body before any early return: a GET can carry one too.
+        body = self._read_body()
+
         if method == "GET" and path in TEXT_ROUTES:
             body = TEXT_ROUTES[path]()
             self._log(f"   {method} {path} 200 text src={source}")
@@ -332,7 +335,6 @@ class StubHandler(BaseHTTPRequestHandler):
             self._send_json(200, {"result": "ok", "data": ROUTES[path]()})
             return
 
-        body = self._read_body()
         if method == "POST" and body:
             self._log(f"      body: {body[:400]}")
         if method == "POST":
@@ -358,13 +360,60 @@ class StubHandler(BaseHTTPRequestHandler):
         return self.headers.get("Authorization") == f"Bearer {self.server.token}"
 
     def _read_body(self) -> str:
+        """Read the whole request body, whatever the method, so nothing leaks.
+
+        The Supervisor client sends a JSON body even on some GETs (aiohttp's
+        ``json=payload`` with ``payload={}``) and may send chunked bodies. Any
+        unread byte stays in ``rfile`` and corrupts the next request line on a
+        keep-alive socket, which the stdlib then rejects with an unlogged 501
+        (e.g. ``Unsupported method ('{}GET')``). If a body cannot be fully
+        consumed, drop the connection instead of poisoning it.
+        """
+        if self.headers.get("Transfer-Encoding", "").lower() == "chunked":
+            return self._read_chunked_body()
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
+            self.close_connection = True
             return ""
         if length <= 0:
             return ""
-        return self.rfile.read(min(length, 4096)).decode("utf-8", "replace")
+        chunks: list[bytes] = []
+        remaining = length
+        while remaining > 0:
+            chunk = self.rfile.read(min(remaining, 65536))
+            if not chunk:
+                self.close_connection = True
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        return b"".join(chunks).decode("utf-8", "replace")
+
+    def _read_chunked_body(self) -> str:
+        chunks: list[bytes] = []
+        while True:
+            line = self.rfile.readline(65537)
+            if not line:
+                self.close_connection = True
+                break
+            try:
+                size = int(line.split(b";", 1)[0].strip(), 16)
+            except ValueError:
+                self.close_connection = True
+                break
+            if size == 0:
+                while True:  # discard trailers up to the blank line
+                    trailer = self.rfile.readline(65537)
+                    if trailer in (b"\r\n", b"\n", b""):
+                        break
+                break
+            data = self.rfile.read(size)
+            if len(data) < size:
+                self.close_connection = True
+                break
+            chunks.append(data)
+            self.rfile.read(2)  # CRLF after each chunk
+        return b"".join(chunks).decode("utf-8", "replace")
 
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode()
